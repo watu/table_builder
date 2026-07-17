@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a4d2e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Euchre — a free mobile web euchre card game with smart AI, going alone, stick the dealer, and saved progress.">
+  <title>Euchre</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ MENU SCREEN ============ -->
+  <div id="screen-menu" class="screen">
+    <div class="menu-inner">
+      <div class="menu-logo">
+        <div class="logo-cards">
+          <div class="logo-card lc1">J<span class="red">♥</span></div>
+          <div class="logo-card lc2">J<span>♠</span></div>
+          <div class="logo-card lc3">A<span class="red">♦</span></div>
+        </div>
+        <h1>Euchre</h1>
+        <p class="tagline">Classic trick-taking. You &amp; Alex vs. Kate &amp; Sam.</p>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-resume" class="btn btn-primary hidden">Resume Game</button>
+        <button id="btn-new-game" class="btn btn-primary">New Game</button>
+        <button id="btn-stats" class="btn">Statistics</button>
+        <button id="btn-settings" class="btn">Settings</button>
+        <button id="btn-help" class="btn">How to Play</button>
+      </div>
+      <p class="menu-footer">Progress is saved automatically on this device.</p>
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div id="screen-game" class="screen hidden">
+    <div class="hud">
+      <button id="btn-game-menu" class="hud-btn" aria-label="Menu">☰</button>
+      <div class="hud-score">
+        <div class="score-box us"><span class="score-label">Us</span><span id="score-us" class="score-val">0</span></div>
+        <div class="score-box them"><span class="score-label">Them</span><span id="score-them" class="score-val">0</span></div>
+      </div>
+      <div id="hud-trump" class="hud-trump hidden">
+        <span id="trump-suit" class="trump-suit">♠</span>
+        <span id="trump-caller" class="trump-caller"></span>
+      </div>
+      <div class="hud-tricks">
+        <span class="tricks-label">Tricks</span>
+        <span id="tricks-us" class="tricks-val us-color">0</span><span class="tricks-sep">–</span><span id="tricks-them" class="tricks-val them-color">0</span>
+      </div>
+    </div>
+
+    <div id="table" class="table">
+      <div class="table-felt"></div>
+
+      <!-- Seats -->
+      <div class="seat seat-north" id="seat-2">
+        <div class="avatar" id="avatar-2">A</div>
+        <div class="seat-name">Alex</div>
+        <div class="seat-cards" id="back-2"></div>
+        <div class="bubble hidden" id="bubble-2"></div>
+        <div class="dealer-chip hidden" id="dealer-2">D</div>
+      </div>
+      <div class="seat seat-west" id="seat-1">
+        <div class="avatar" id="avatar-1">K</div>
+        <div class="seat-name">Kate</div>
+        <div class="seat-cards" id="back-1"></div>
+        <div class="bubble hidden" id="bubble-1"></div>
+        <div class="dealer-chip hidden" id="dealer-1">D</div>
+      </div>
+      <div class="seat seat-east" id="seat-3">
+        <div class="avatar" id="avatar-3">S</div>
+        <div class="seat-name">Sam</div>
+        <div class="seat-cards" id="back-3"></div>
+        <div class="bubble hidden" id="bubble-3"></div>
+        <div class="dealer-chip hidden" id="dealer-3">D</div>
+      </div>
+      <div class="seat seat-south" id="seat-0">
+        <div class="bubble hidden" id="bubble-0"></div>
+        <div class="dealer-chip hidden" id="dealer-0">D</div>
+      </div>
+
+      <!-- Upcard / kitty -->
+      <div id="kitty" class="kitty hidden">
+        <div class="card back kitty-back"></div>
+        <div id="upcard-slot"></div>
+      </div>
+
+      <!-- Played cards -->
+      <div id="trick-area" class="trick-area">
+        <div class="played-slot slot-0" id="played-0"></div>
+        <div class="played-slot slot-1" id="played-1"></div>
+        <div class="played-slot slot-2" id="played-2"></div>
+        <div class="played-slot slot-3" id="played-3"></div>
+      </div>
+
+      <div id="table-msg" class="table-msg hidden"></div>
+    </div>
+
+    <div id="hand-hint" class="hand-hint hidden"></div>
+    <div id="hand" class="hand"></div>
+
+    <!-- Bid panel -->
+    <div id="bid-panel" class="panel hidden">
+      <div id="bid-title" class="panel-title"></div>
+      <div id="bid-suits" class="suit-row hidden"></div>
+      <label id="alone-row" class="alone-row hidden">
+        <input type="checkbox" id="alone-check"> Go alone
+      </label>
+      <div class="panel-buttons">
+        <button id="btn-bid-pass" class="btn">Pass</button>
+        <button id="btn-bid-call" class="btn btn-primary">Order It Up</button>
+      </div>
+    </div>
+
+    <!-- Overlay: hand result / game over / confirm -->
+    <div id="overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div id="overlay-title" class="overlay-title"></div>
+        <div id="overlay-body" class="overlay-body"></div>
+        <div id="overlay-buttons" class="panel-buttons"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS SCREEN ============ -->
+  <div id="screen-settings" class="screen hidden">
+    <div class="page">
+      <div class="page-header">
+        <button class="hud-btn btn-back" data-back>←</button>
+        <h2>Settings</h2>
+      </div>
+      <div class="settings-list">
+        <div class="setting">
+          <label>Difficulty</label>
+          <div class="segmented" id="set-difficulty">
+            <button data-val="easy">Easy</button>
+            <button data-val="normal">Normal</button>
+            <button data-val="hard">Hard</button>
+          </div>
+        </div>
+        <div class="setting">
+          <label>Play to</label>
+          <div class="segmented" id="set-target">
+            <button data-val="5">5</button>
+            <button data-val="10">10</button>
+          </div>
+        </div>
+        <div class="setting setting-toggle">
+          <label for="set-stick">Stick the dealer<small>Dealer must call if everyone passes twice</small></label>
+          <input type="checkbox" id="set-stick" class="toggle">
+        </div>
+        <div class="setting setting-toggle">
+          <label for="set-alone">Allow going alone</label>
+          <input type="checkbox" id="set-alone" class="toggle">
+        </div>
+        <div class="setting">
+          <label>Game speed</label>
+          <div class="segmented" id="set-speed">
+            <button data-val="slow">Slow</button>
+            <button data-val="normal">Normal</button>
+            <button data-val="fast">Fast</button>
+          </div>
+        </div>
+      </div>
+      <p class="page-note">Changes to rules take effect at the next new game.</p>
+    </div>
+  </div>
+
+  <!-- ============ STATS SCREEN ============ -->
+  <div id="screen-stats" class="screen hidden">
+    <div class="page">
+      <div class="page-header">
+        <button class="hud-btn btn-back" data-back>←</button>
+        <h2>Statistics</h2>
+      </div>
+      <div id="stats-list" class="stats-list"></div>
+      <button id="btn-reset-stats" class="btn btn-danger">Reset Statistics</button>
+    </div>
+  </div>
+
+  <!-- ============ HELP SCREEN ============ -->
+  <div id="screen-help" class="screen hidden">
+    <div class="page">
+      <div class="page-header">
+        <button class="hud-btn btn-back" data-back>←</button>
+        <h2>How to Play</h2>
+      </div>
+      <div class="help-body">
+        <h3>The basics</h3>
+        <p>Euchre is a trick-taking game for four players in two teams. You sit South; your partner Alex sits across from you. The deck has 24 cards: 9, 10, J, Q, K and A in each suit. Each player is dealt 5 cards and the next card is turned face up.</p>
+        <h3>Bidding</h3>
+        <p>Starting left of the dealer, each player may order the dealer to pick up the turned card (making its suit trump) or pass. If everyone passes, there is a second round where players may name any other suit as trump. The team that names trump are the <b>makers</b> and must win at least 3 of the 5 tricks.</p>
+        <p>With <b>stick the dealer</b> on, the dealer must name a suit if everyone passes twice.</p>
+        <h3>The bowers</h3>
+        <p>The jack of the trump suit (the <b>right bower</b>) is the highest trump. The jack of the same-color suit (the <b>left bower</b>) is the second-highest and counts as a trump card, not its printed suit.</p>
+        <h3>Playing</h3>
+        <p>The player left of the dealer leads the first trick. You must follow the suit led if you can; otherwise play anything. Highest trump wins the trick, or the highest card of the suit led if no trump was played. The trick winner leads next.</p>
+        <h3>Going alone</h3>
+        <p>If your hand is strong, call trump and <b>go alone</b> — your partner sits out and you play one against two for a shot at 4 points.</p>
+        <h3>Scoring</h3>
+        <ul>
+          <li>Makers win 3 or 4 tricks: <b>1 point</b></li>
+          <li>Makers win all 5 (a march): <b>2 points</b></li>
+          <li>Lone hand wins all 5: <b>4 points</b></li>
+          <li>Makers take fewer than 3 (euchred): defenders score <b>2 points</b></li>
+        </ul>
+        <p>First team to the target score (5 or 10) wins the game.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { /* offline support unavailable */ });
+      });
+    }
+  </script>
+</body>
+</html>

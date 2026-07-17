@@ -1,0 +1,16 @@
+{
+  "name": "Euchre",
+  "short_name": "Euchre",
+  "description": "A free mobile web euchre card game with smart AI partners, going alone, stick the dealer, and saved progress.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#053a1f",
+  "theme_color": "#0a4d2e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

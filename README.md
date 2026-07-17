@@ -1,186 +1,98 @@
-<a href="http://travis-ci.org/watu/table_builder"><img src="https://secure.travis-ci.org/watu/table_builder.png" alt="Continuous integration status"/></a>
+# Euchre
 
+A fully featured **mobile web euchre game** you play against three AI opponents.
+No build step, no dependencies, no back end — just an offline-capable static site
+you can host anywhere (GitHub Pages included).
 
-About watu_table_builder
-========================
+You sit South and partner with Alex against Kate and Sam. Bid, name trump, go
+alone, and race to 10 points. Progress is saved automatically in your browser, so
+you can close the tab mid-hand and pick up right where you left off.
 
-watu_table_builder is a fork of [table_builder](https://github.com/jchunky/table_builder) in an effort to bring it up to
-speed with the current Ruby and Rails practices (bundler, gem, ci) as well as maybe re-vive it, start merging useful
-branches, implementing new features, fixing bugs, etc.
+## Features
 
-Install
-=======
+- **Full euchre rules** — right/left bowers, ordering up, second-round trump
+  calls, dealer pick-up and discard, marches, and euchres.
+- **Going alone** for a shot at 4 points, with your partner sitting out.
+- **Stick the dealer** (optional) — the dealer must name trump if everyone passes.
+- **Smart AI** with three difficulty levels that bids on hand strength and plays
+  position-aware trick logic (leads trump when making, ducks under a winning
+  partner, wins as cheaply as possible).
+- **Saved progress** in `localStorage` — resume an in-progress game any time.
+- **Lifetime statistics** — win rate, streaks, calls converted, euchres,
+  loners, and more.
+- **Installable PWA** — add it to your home screen and play **fully offline**.
+- **Mobile-first UI** — a green felt table, tap-to-play cards, and layouts that
+  adapt from phones to tablets. Every card is drawn in CSS; there are no image
+  assets to load.
 
-Add this to your Gemfile:
+## Play it
 
-    gem "watu_table_builder", :require => "table_builder"
+The game is a plain static site. Any of these work:
 
-or if you prefer to use it straight from GitHub:
+**Open locally**
 
-    gem "watu_table_builder", :require => "table_builder", :git => "git://github.com/marclipovsky/table_builder.git"
+```sh
+# From the repo root — any static file server works:
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
 
-TableBuilder
-============
+Opening `index.html` directly via `file://` mostly works too, but a local
+server is recommended so the service worker (offline mode) can register.
 
-Rails builder for creating tables and calendars inspired by ActionView's FormBuilder, updated for Rails 3.0beta
-This is a fork of Petrik de Heus plugin for earlier versions of Rails.  Note the new idiomatic use of "<%=" for the
-table_for and calendar_for functions.
+**GitHub Pages**
 
-Examples
-========
+This repo ships a workflow at `.github/workflows/deploy.yml` that publishes the
+site automatically. To turn it on once:
 
-table_for has methods for each tag used in a table (table, thead, tr, td, etc.)
+1. Push this branch to GitHub.
+2. In the repo, go to **Settings → Pages** and set **Source** to
+   **GitHub Actions**.
+3. The next push runs the workflow and publishes the site. Its URL appears in
+   the workflow run summary and under **Settings → Pages**
+   (typically `https://<user>.github.io/<repo>/`).
 
-A basic example would look like this:
+Because the site uses only relative paths, it works whether it is served from a
+domain root or a project subpath.
 
-    @front_men = [FrontMan.new(1, 'David St. Hubbins'), FrontMan.new(2, 'David Lee Roth')]
+## How to play
 
-and
+Euchre is a 4-player, 2-team, trick-taking game played with 24 cards
+(9 through Ace in each suit). Each player gets 5 cards and one card is turned up.
 
-    <%= table_for(@front_men) do |t| %>
-      <%= t.head do %>
-        <%= t.r do %>
-          <%= t.h('Id') %>
-          <%= t.h('Name') %>
-        <% end %>
-      <% end %>
-      <%= t.body do |front_man| %>
-        <%= t.r do %>
-          <%= t.d(h(front_man.id)) %>
-          <%= t.d(h(front_man.name)) %>
-        <% end %>
-      <% end %>
-    <% end %>
+- **Bidding** — going clockwise from the dealer's left, each player may order the
+  dealer to pick up the turned card (making its suit trump) or pass. If everyone
+  passes, a second round lets players name any other suit. The calling team are
+  the *makers* and must take at least 3 of the 5 tricks.
+- **Bowers** — the jack of trump (*right bower*) is the highest card; the jack of
+  the same color (*left bower*) is second and counts as trump.
+- **Play** — follow the led suit if you can. Highest trump wins the trick, else
+  the highest card of the suit led. The winner leads the next trick.
+- **Scoring** — makers taking 3–4 tricks score 1; all 5 (a march) scores 2; a
+  successful loner scores 4; makers held under 3 tricks are *euchred* and the
+  defenders score 2. First team to the target score (5 or 10) wins.
 
-You can pass an array to the head method:
+Tap **How to Play** in the app for the same reference on your phone.
 
-    <%= t.head('Id', 'Name') %>
+## Project layout
 
-The body and r method can be combined for easier usage:
+```
+index.html              markup and screens
+css/style.css           all styling (felt table, CSS-drawn cards, responsive)
+js/engine.js            pure game logic + AI (no DOM); unit-tested headlessly
+js/storage.js           localStorage: saved game, settings, lifetime stats
+js/ui.js                rendering, input, animation, and game-flow controller
+manifest.webmanifest    PWA metadata
+sw.js                   service worker for offline play
+icon.svg, icon-*.png    app icons
+.github/workflows       GitHub Pages deployment
+```
 
-    <%= t.body_r do |front_man| %>
-      <%= t.d(h(front_man.id)) %>
-      <%= t.d(h(front_man.name)) %>
-    <% end %>
+The engine in `js/engine.js` is a self-contained module with no DOM
+dependencies, so game rules and AI can be exercised in Node. It has been
+verified across hundreds of simulated full games (all four seats played by the
+AI) to confirm legal play, correct scoring, and sane bidding.
 
-You can also pass blocks to the d and h methods for more flexibility:
+## License
 
-
-    <%= t.d(:class => 'name') do %>
-      <%= link_to(h(front_man.name), front_man_url(front_man)) %>
-    <% end %>
-
-All tag methods are rails tag methods, so they can have extra html options.
-
-    @drummers = [Drummer.new(1, 'John "Stumpy" Pepys'), Drummer.new(2, 'Eric "Stumpy Joe" Childs')]
-
-and
-
-    <%= table_for(@drummers, :html => { :id => 'spinal_tap', :class => 'drummers'}) do |t| %>
-      <%= t.body_r(:class => 'row') do |e| %>
-        <%= t.d(h(e.id), :title => 'id') %>
-        <%= t.d(h(e.name)) %>
-      <% end %>
-    <% end %>
-
-which produces the following html:
-
-    <table class="drummers" id="spinal_tap">
-      <tbody>
-        <tr class="row">
-          <td title="id">1</td>
-          <td>John &quot;Stumpy&quot; Pepys</td>
-        </tr>
-        <tr class="row">
-          <td title="id">2</td>
-          <td>Eric &quot;Stumpy Joe&quot; Childs</td>
-        </tr>
-      </tbody>
-    </table>
-
-
-You can customize the table by creating your own TableBuilder:
-
-    <%= table_for(@drummers, :builder => PagedTableBuilder) do |t| %>
-
-Calendar Table
-==============
-
-calendar_for creates a table like table_for.
-All objects get sorted per day of the month
-
-A basic example would look like this:
-
-    @tasks = Task.this_month
-
-and
-
-    <%= calendar_for(@tasks) do |t| %>
-      <%= t.head('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun') %>
-      <%= t.day do |day, tasks| %>
-        <%= day.day %>
-        <% tasks.each do |task| %>
-          <%= h(task.name) %>
-        <% end %>
-      <% end %>
-    <% end %>
-
-To show a different month you can pass the :year and :month options:
-
-    <%= calendar_for(@tasks, :year => 2009, :month => 1) do |t| %>
-
-To highlight a different day you can pass the :today option:
-
-    <%= calendar_for(@tasks, :today => Date.civil(2008, 12, 26)) do |t| %>
-
-By default the :date method is called on the objects for sorting.
-To use another method you can pass the :day_method option:
-
-    <%= t.day(:day_method => :calendar_date) do |day, tasks| %>
-
-Or you can pass an array of methods to the :day_method option:
-
-    <%= t.day(:day_method => [:start_date, :end_date]) do |day, tasks| %>
-
-If you want to add id's to your td tag you can pass a pattern:
-
-    <%= t.day(:id => 'day_%d') do |day, tasks| %>
-
-To have a header at the begining of each row:
-
-    <%= calendar_for(@tasks, :row_header => true) do |t| %>
-
-and then in your block you get nil as the list of objects and the first day of thet upcoming week. For example:
-
-    <%= calendar_for(@tasks) do |t| %>
-      <%= t.day do |day, tasks| %>
-        <% if tasks.nil? %>
-          <%= day.cweek %>
-        <% else %>
-          <%= day.day %>
-          <% tasks.each do |task| %>
-            <%= h(task.name) %>
-          <% end %>
-        <% end %>
-      <% end %>
-    <% end %>
-
-Contributing
-============
-
-Document any new options and verify the documentation looks correct by running:
-
-    yard server --reload
-
-and going to http://localhost:8808
-
-Contributors
-============
-
-Petrik de Heus, Sean Dague, F. Kocherga, John Duff, Andrew C. Greenberg, Jason Cheong-Kee-You, [J. Pablo Fernández](http://pupeno.com).
-
-Original Work Copyright (c) 2008 Petrik de Heus, released under the MIT license.
-
-Fork revisions Copyright (c) 2010 Andrew C. Greenberg, released under the MIT license.
-
-Fork revisions Copyright (c) 2012 [Carrousel Apps Ltd (Watu)](http://watuhq.com), released under the MIT license.
+MIT — see [MIT-LICENSE](MIT-LICENSE).
